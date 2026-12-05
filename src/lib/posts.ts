@@ -1,7 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 
 export type Note = CollectionEntry<'notes'>;
-export type NoteVariant = 'hero' | 'note' | 'snippet' | 'quote' | 'timeline';
 
 export function sortPostsByDate(posts: Note[]): Note[] {
   return [...posts].sort(
@@ -20,12 +19,6 @@ export function getRecentNotes(posts: Note[], count = 6): Note[] {
   const featuredIds = new Set(featured.map((p) => p.id));
   const rest = sorted.filter((p) => !featuredIds.has(p.id));
   return [...featured, ...rest].slice(0, count);
-}
-
-export function getNoteVariant(post: Note, index: number, heroFirst = false): NoteVariant {
-  if (index === 0 && (post.data.isFeatured || heroFirst)) return 'hero';
-  const cycle: NoteVariant[] = ['note', 'snippet', 'quote', 'timeline'];
-  return cycle[index % cycle.length];
 }
 
 export function getCategory(post: Note): string {
@@ -148,4 +141,23 @@ export function getPlaceholderImage(index: number): string {
     '/src/assets/blog-placeholder-5.jpg',
   ];
   return placeholders[index % placeholders.length];
+}
+
+/** Posts grouped by the year of their displayed date, newest year first. */
+export function groupPostsByYear(posts: Note[]): Array<{ year: number; posts: Note[] }> {
+  const groups = new Map<number, Note[]>();
+  for (const post of sortPostsByDate(posts)) {
+    const year = post.data.updatedDate.getFullYear();
+    if (!groups.has(year)) groups.set(year, []);
+    groups.get(year)!.push(post);
+  }
+  return [...groups.entries()].map(([year, items]) => ({ year, posts: items }));
+}
+
+/** Most-used tags first (ties alphabetical), with their counts. */
+export function getTopTags(posts: Note[], limit = 10): Array<{ tag: string; count: number }> {
+  return [...getTagCounts(posts).entries()]
+    .map(([tag, count]) => ({ tag, count }))
+    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+    .slice(0, limit);
 }

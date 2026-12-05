@@ -3,7 +3,6 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const NOTES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '../content/notes');
-const NOTES_PAGE_SIZE = 50;
 
 function parseFrontmatterField(content, field) {
   const match = content.match(new RegExp(`^${field}:\\s*["']?([^"'\\n]+)`, 'm'));
@@ -61,17 +60,6 @@ export function buildSitemapLastmodMap() {
 
   if (notesIndexLastmod) {
     byPath.set('/notes/', notesIndexLastmod);
-
-    const lastPage = Math.ceil(posts.length / NOTES_PAGE_SIZE);
-    for (let page = 2; page <= lastPage; page += 1) {
-      const start = (page - 1) * NOTES_PAGE_SIZE;
-      const pagePosts = posts.slice(start, start + NOTES_PAGE_SIZE);
-      const pageLastmod = pagePosts.reduce(
-        (latest, post) => maxDate(latest, post.updatedDate),
-        null,
-      );
-      if (pageLastmod) byPath.set(`/notes/page/${page}/`, pageLastmod);
-    }
   }
 
   return byPath;

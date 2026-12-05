@@ -1,7 +1,6 @@
 ---
 import AppLayout from '../../layouts/AppLayout.astro';
-import PostMasonry from '../../components/editorial/PostMasonry.astro';
-import FadeIn from '../../components/react/FadeIn';
+import NoteLedger from '../../components/editorial/NoteLedger.astro';
 import { getCollection } from 'astro:content';
 import {
   getCanonicalTagLabel,
@@ -12,7 +11,6 @@ import {
 
 export async function getStaticPaths() {
   const posts = await getCollection('notes');
-
   return getUniqueTagSlugs(posts).map((tagSlug) => ({
     params: { tag: tagSlug },
     props: {
@@ -22,7 +20,6 @@ export async function getStaticPaths() {
   }));
 }
 
-const { tag: tagSlug } = Astro.params;
 const { displayTag, posts } = Astro.props;
 ---
 
@@ -31,31 +28,39 @@ const { displayTag, posts } = Astro.props;
   description={`Posts tagged with ${displayTag} on Insidert.`}
   fullWidth
 >
-  <section class="section section--lavender">
-    <div class="container container--wide">
-      <FadeIn client:visible>
-        <div class="tag-header">
-          <span class="scribble-label">Topic</span>
-          <h1 class="zone-title">#{displayTag}</h1>
-          <p class="tag-count">{posts.length} note{posts.length === 1 ? '' : 's'}</p>
-        </div>
-      </FadeIn>
+  <div class="container tag-page">
+    <header class="page-head">
+      <span class="page-head__label"><a href="/tags">Tags</a></span>
+      <h1 class="page-head__title">#{displayTag}</h1>
+      <p class="page-head__meta">{posts.length} note{posts.length === 1 ? '' : 's'}.</p>
+    </header>
 
-      <FadeIn client:visible>
-        <PostMasonry posts={posts} heroFirst />
-      </FadeIn>
-    </div>
-  </section>
+    <NoteLedger posts={posts} byYear={posts.length > 6} />
+
+    <p class="tag-page__back"><a href="/tags">← back to the index</a></p>
+  </div>
 </AppLayout>
 
 <style>
-  .tag-header {
-    margin-bottom: var(--space-10);
+  .tag-page {
+    max-width: 56rem;
+    padding-bottom: var(--space-16);
   }
 
-  .tag-count {
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--color-text-muted);
+  .page-head__label a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .page-head__label a:hover {
+    text-decoration: underline;
+  }
+
+  .tag-page__back {
+    margin-top: var(--space-12);
+  }
+
+  .tag-page__back a {
+    color: var(--color-text-secondary);
   }
 </style>

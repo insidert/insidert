@@ -1,0 +1,22 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import FormattedDate from '../FormattedDate.astro';
+import { getCategory } from '../../lib/posts';
+import { getTagTheme } from '../../lib/topics';
+
+interface Props {
+  post: CollectionEntry<'notes'>;
+}
+
+const { post } = Astro.props;
+const theme = getTagTheme(post.data.tags[0]);
+---
+
+<a href={`/notes/${post.id}/`} class="card card--index" style={`--card-accent: ${theme.color}`}>
+  <span class="card--index__topic">{getCategory(post).toLowerCase()}</span>
+  <h3 class="card__title">{post.data.title}</h3>
+  {post.data.description && <p class="card__body">{post.data.description}</p>}
+  <span class="card__foot">
+    <FormattedDate date={post.data.updatedDate} />
+  </span>
+</a>

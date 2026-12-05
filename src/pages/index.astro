@@ -9,7 +9,7 @@ import RecentNotes from '../components/home/RecentNotes.astro';
 import ThingsLearned from '../components/home/ThingsLearned.astro';
 
 const posts = await getCollection('notes');
-const recentNotes = getRecentNotes(posts, 6);
+const recentNotes = getRecentNotes(posts, 3);
 ---
 
 <AppLayout
@@ -18,7 +18,46 @@ const recentNotes = getRecentNotes(posts, 6);
   fullWidth
 >
   <Hero />
-  <Projects />
   {recentNotes.length > 0 && <RecentNotes posts={recentNotes} />}
+  <Projects />
   <ThingsLearned />
 </AppLayout>
+
+<style is:global>
+  .home-section {
+    padding: var(--space-16) 0;
+    border-bottom: 1px dashed var(--color-border-strong);
+  }
+
+  .home-section:last-child {
+    border-bottom: 0;
+  }
+
+  .home-section__head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: var(--space-4);
+  }
+
+  .home-section__head .section-label {
+    grid-column: 1 / -1;
+  }
+
+  .home-section__more {
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .home-section__more:hover {
+    color: var(--color-accent);
+    text-decoration: underline;
+  }
+
+  .home-section__cta {
+    margin-top: var(--space-10);
+    text-align: center;
+  }
+</style>

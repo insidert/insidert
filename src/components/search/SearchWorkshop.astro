@@ -2,114 +2,103 @@
 import { getCollection } from 'astro:content';
 import { sortPostsByDate, getCategory } from '../../lib/posts';
 
-const posts = await getCollection('notes');
-const sorted = sortPostsByDate(posts);
+interface Props {
+  quickTags?: string[];
+}
 
-const searchData = sorted.map((p) => ({
+const { quickTags = [] } = Astro.props;
+const posts = sortPostsByDate(await getCollection('notes'));
+
+const fmt = (d: Date) => d.toLocaleDateString('en-us', { month: 'short', day: '2-digit', year: 'numeric' });
+
+const searchData = posts.map((p) => ({
   id: p.id,
   title: p.data.title,
-  description: p.data.description,
+  description: p.data.description ?? '',
   tags: p.data.tags,
-  category: getCategory(p),
-  isFeatured: p.data.isFeatured,
-  tag: p.data.tags[0] ?? '',
+  category: getCategory(p).toLowerCase(),
+  date: fmt(p.data.updatedDate),
 }));
 
-const discoveryPosts = sorted.slice(0, 5).map((p) => ({
-  id: p.id,
-  title: p.data.title,
-  category: getCategory(p),
-}));
+const suggestions = searchData.slice(0, 5);
 ---
 
-<search-workshop data-posts={JSON.stringify(searchData)} data-discovery={JSON.stringify(discoveryPosts)}>
-  <div class="search-workshop__input-area">
-    <label for="workshop-search" class="sr-only">Search the notebook</label>
-    <div class="search-workshop__input-wrap">
-      <svg class="search-workshop__icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="11" cy="11" r="8"/>
-        <path d="m21 21-4.3-4.3"/>
-      </svg>
-      <input
-        type="search"
-        id="workshop-search"
-        class="search-workshop__input"
-        placeholder="What are you curious about?"
-        autocomplete="off"
-      />
-    </div>
-    <p class="search-workshop__hint">Search thoughts, experiments, and lessons...</p>
+<search-workshop data-posts={JSON.stringify(searchData)}>
+  <div class="search-box">
+    <label for="workshop-search" class="search-box__label">
+      <span aria-hidden="true">&gt;</span>
+      <span class="sr-only">Search the notebook</span>
+    </label>
+    <input
+      type="search"
+      id="workshop-search"
+      class="search-box__input"
+      placeholder="what are you looking for?"
+      autocomplete="off"
+      spellcheck="false"
+    />
+    <kbd class="search-box__kbd" aria-hidden="true">/</kbd>
   </div>
 
-  <div class="search-workshop__body">
-    <div class="search-workshop__idle" id="search-idle">
-      <p class="search-workshop__idle-text">
-        Start typing to search the index — or pick a tag from the sidebar.
-      </p>
-    </div>
-
-    <div class="search-workshop__results" id="search-results-area" hidden>
-      <p class="search-workshop__count" id="search-count"></p>
-      <div class="search-workshop__featured" id="search-featured"></div>
-      <ul class="search-workshop__list" id="search-list" role="list"></ul>
-    </div>
-
-    <div class="search-workshop__empty" id="search-empty" hidden>
-      <div class="search-workshop__empty-visual" aria-hidden="true">📭</div>
-      <h2 class="search-workshop__empty-title">Nothing in the index</h2>
-      <p class="search-workshop__empty-text">
-        I searched every corner of the workshop and couldn't find anything matching that.
-        Try a different keyword.
-      </p>
-      <div class="search-workshop__discovery">
-        <h3 class="search-workshop__discovery-title">You might enjoy these instead</h3>
-        <ul class="search-workshop__discovery-list" id="search-discovery" role="list"></ul>
+  {quickTags.length > 0 && (
+    <div class="search-quick">
+      <span class="search-quick__label">try:</span>
+      <div class="chip-row">
+        {quickTags.map((tag) => (
+          <button type="button" class="chip" data-search-tag={tag}>{tag}</button>
+        ))}
       </div>
     </div>
+  )}
+
+  <p class="search-status" id="search-count" aria-live="polite">
+    {posts.length} notes indexed. Start typing.
+  </p>
+
+  <ul class="ledger__list ledger__list--dated search-results" id="search-list" role="list"></ul>
+
+  <div class="search-empty" id="search-empty" hidden>
+    <p class="search-empty__note">
+      <strong>No match.</strong> Nothing in the notebook fits that. Try a broader word, or start with one of these:
+    </p>
+    <ul class="ledger__list ledger__list--dated" role="list">
+      {suggestions.map((p) => (
+        <li>
+          <a href={`/notes/${p.id}/`} class="ledger-row">
+            <span class="ledger-row__date">{p.date}</span>
+            <span class="ledger-row__title">{p.title}</span>
+            <span class="ledger-row__tag">{p.category}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </search-workshop>
 
 <script>
   import Fuse from 'fuse.js';
 
-  const TAG_COLORS: Record<string, string> = {
-    code: '#A855F7',
-    business: '#FF6B6B',
-    opinions: '#14B8A6',
-    productivity: '#F472B6',
-    'how-to': '#FF8E53',
-  };
+  type Item = { id: string; title: string; description: string; tags: string[]; category: string; date: string };
 
-  function escapeRegex(s: string) {
-    return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  }
+  const escapeHtml = (s: string) =>
+    s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
   function highlight(text: string, query: string) {
-    if (!query.trim()) return text;
-    const re = new RegExp(`(${escapeRegex(query)})`, 'gi');
-    return text.replace(re, '<mark class="search-highlight">$1</mark>');
-  }
-
-  function getAccent(tag: string) {
-    return TAG_COLORS[tag] ?? '#FF6B6B';
-  }
-
-  function padNum(n: number) {
-    return String(n).padStart(2, '0');
+    const safe = escapeHtml(text);
+    const q = query.trim();
+    if (!q) return safe;
+    return safe.replace(new RegExp(`(${escapeRegex(escapeHtml(q))})`, 'gi'), '<mark class="search-hit">$1</mark>');
   }
 
   class SearchWorkshop extends HTMLElement {
     connectedCallback() {
-      const posts = JSON.parse(this.dataset.posts ?? '[]');
-      const discovery = JSON.parse(this.dataset.discovery ?? '[]');
-      const input = this.querySelector('#workshop-search') as HTMLInputElement;
-      const idle = this.querySelector('#search-idle') as HTMLElement;
-      const resultsArea = this.querySelector('#search-results-area') as HTMLElement;
-      const empty = this.querySelector('#search-empty') as HTMLElement;
-      const count = this.querySelector('#search-count') as HTMLElement;
-      const featured = this.querySelector('#search-featured') as HTMLElement;
-      const list = this.querySelector('#search-list') as HTMLUListElement;
-      const discoveryList = this.querySelector('#search-discovery') as HTMLUListElement;
+      const posts: Item[] = JSON.parse(this.dataset.posts ?? '[]');
+      const input = this.querySelector<HTMLInputElement>('#workshop-search')!;
+      const status = this.querySelector<HTMLElement>('#search-count')!;
+      const list = this.querySelector<HTMLUListElement>('#search-list')!;
+      const empty = this.querySelector<HTMLElement>('#search-empty')!;
+      const idleText = status.textContent ?? '';
 
       const fuse = new Fuse(posts, {
         threshold: 0.35,
@@ -117,119 +106,80 @@ const discoveryPosts = sorted.slice(0, 5).map((p) => ({
         keys: ['title', 'description', 'tags', 'category'],
       });
 
-      if (sessionStorage.getItem('search-autofocus') === '1') {
-        sessionStorage.removeItem('search-autofocus');
-        requestAnimationFrame(() => input?.focus());
-      }
+      let selected = -1;
+      const links = () => Array.from(list.querySelectorAll<HTMLAnchorElement>('a'));
 
-      discoveryList.innerHTML = discovery.map((p: { id: string; title: string; category: string }) => `
-        <li>
-          <a href="/notes/${p.id}/" class="search-workshop__discovery-item">
-            <span class="search-workshop__discovery-cat">${p.category}</span>
-            <span class="search-workshop__discovery-title-text">${p.title}</span>
-          </a>
-        </li>
-      `).join('');
+      const updateSelection = () => {
+        links().forEach((a, i) => a.classList.toggle('ledger-row--active', i === selected));
+        links()[selected]?.scrollIntoView({ block: 'nearest' });
+      };
 
-      let selectedIndex = -1;
-      let resultLinks: HTMLAnchorElement[] = [];
-
-      function getResultLinks() {
-        if (resultsArea.hidden) return [];
-        const links: HTMLAnchorElement[] = [];
-        const featuredLink = featured.querySelector('a');
-        if (featuredLink) links.push(featuredLink);
-        list.querySelectorAll('a').forEach((link) => links.push(link as HTMLAnchorElement));
-        return links;
-      }
-
-      function updateSelection() {
-        resultLinks = getResultLinks();
-        resultLinks.forEach((link, i) => {
-          link.classList.toggle('search-workshop__result--active', i === selectedIndex);
-        });
-        resultLinks[selectedIndex]?.scrollIntoView({ block: 'nearest' });
-      }
-
-      function render(query: string) {
+      const render = (query: string) => {
         const q = query.trim();
-        if (!q) {
-          idle.hidden = false;
-          resultsArea.hidden = true;
-          empty.hidden = true;
-          selectedIndex = -1;
-          resultLinks = [];
-          return;
-        }
-
-        idle.hidden = true;
-        const matches = fuse.search(q).map((m) => m.item);
-
-        if (matches.length === 0) {
-          resultsArea.hidden = true;
-          empty.hidden = false;
-          selectedIndex = -1;
-          resultLinks = [];
-          return;
-        }
-
         empty.hidden = true;
-        resultsArea.hidden = false;
-        count.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'} · sorted by relevance`;
+        if (!q) {
+          list.innerHTML = '';
+          status.textContent = idleText;
+          selected = -1;
+          return;
+        }
 
-        const top = matches[0];
-        const accent = getAccent(top.tag);
-        featured.innerHTML = `
-          <a href="/notes/${top.id}/" class="search-workshop__featured-card" style="--item-accent: ${accent}">
-            <span class="search-workshop__featured-label">#01 · best match · ${top.category}</span>
-            <h2 class="search-workshop__featured-title">${highlight(top.title, q)}</h2>
-            <p class="search-workshop__featured-desc">${highlight(top.description, q)}</p>
-          </a>
-        `;
+        const matches = fuse.search(q).map((m) => m.item).slice(0, 20);
+        if (!matches.length) {
+          list.innerHTML = '';
+          status.textContent = `0 results for "${q}".`;
+          empty.hidden = false;
+          selected = -1;
+          return;
+        }
 
-        const rest = matches.slice(1, 15);
-        list.innerHTML = rest.map((p: { id: string; title: string; description: string; category: string; tag: string }, i: number) => {
-          const c = getAccent(p.tag);
-          return `
-            <li>
-              <a href="/notes/${p.id}/" class="search-workshop__item" style="--item-accent: ${c}">
-                <span class="search-workshop__item-num">${padNum(i + 2)}</span>
-                <div class="search-workshop__item-body">
-                  <span class="search-workshop__item-meta">${p.category}</span>
-                  <span class="search-workshop__item-title">${highlight(p.title, q)}</span>
-                  <p class="search-workshop__item-desc">${highlight(p.description, q)}</p>
-                </div>
-              </a>
-            </li>
-          `;
-        }).join('');
+        status.textContent = `${matches.length} result${matches.length === 1 ? '' : 's'} for "${q}". ↑↓ to move, ↵ to open.`;
+        list.innerHTML = matches.map((p) => `
+          <li>
+            <a href="/notes/${p.id}/" class="ledger-row">
+              <span class="ledger-row__date">${escapeHtml(p.date)}</span>
+              <span class="ledger-row__title">${highlight(p.title, q)}</span>
+              <span class="ledger-row__tag">${escapeHtml(p.category)}</span>
+              ${p.description ? `<span class="ledger-row__desc">${highlight(p.description, q)}</span>` : ''}
+            </a>
+          </li>`).join('');
+        selected = 0;
+        updateSelection();
+      };
 
-        selectedIndex = 0;
-        requestAnimationFrame(updateSelection);
-      }
+      input.addEventListener('input', () => render(input.value));
 
-      input?.addEventListener('input', () => render(input.value));
-
-      input?.addEventListener('keydown', (e) => {
-        if (resultsArea.hidden || !resultLinks.length) return;
-
+      input.addEventListener('keydown', (e) => {
+        const all = links();
+        if (!all.length) return;
         if (e.key === 'ArrowDown') {
           e.preventDefault();
-          selectedIndex = Math.min(selectedIndex + 1, resultLinks.length - 1);
+          selected = Math.min(selected + 1, all.length - 1);
           updateSelection();
         } else if (e.key === 'ArrowUp') {
           e.preventDefault();
-          selectedIndex = Math.max(selectedIndex - 1, 0);
+          selected = Math.max(selected - 1, 0);
           updateSelection();
-        } else if (e.key === 'Enter' && selectedIndex >= 0) {
+        } else if (e.key === 'Enter' && selected >= 0) {
           e.preventDefault();
-          const href = resultLinks[selectedIndex]?.getAttribute('href');
-          if (href) window.location.assign(href);
+          window.location.assign(all[selected].href);
         }
       });
 
-      const params = new URLSearchParams(window.location.search);
-      const initial = params.get('q');
+      this.querySelectorAll<HTMLButtonElement>('[data-search-tag]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          input.value = btn.dataset.searchTag ?? '';
+          render(input.value);
+          input.focus();
+        });
+      });
+
+      if (sessionStorage.getItem('search-autofocus') === '1') {
+        sessionStorage.removeItem('search-autofocus');
+        requestAnimationFrame(() => input.focus());
+      }
+
+      const initial = new URLSearchParams(window.location.search).get('q');
       if (initial) {
         input.value = initial;
         render(initial);
@@ -241,3 +191,99 @@ const discoveryPosts = sorted.slice(0, 5).map((p) => ({
     customElements.define('search-workshop', SearchWorkshop);
   }
 </script>
+
+<style>
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-3) 0;
+    border-bottom: 2px solid var(--color-text);
+  }
+
+  .search-box:focus-within {
+    border-bottom-color: var(--color-accent);
+  }
+
+  .search-box__label {
+    font-family: var(--font-display);
+    font-size: var(--text-3xl);
+    line-height: 1;
+    color: var(--color-accent);
+  }
+
+  .search-box__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    font-family: var(--font-accent);
+    font-size: clamp(var(--text-xl), 3vw, var(--text-3xl));
+    color: var(--color-text);
+    caret-color: var(--color-accent);
+    background: transparent;
+    border: 0;
+    outline: none;
+  }
+
+  .search-box__input::placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
+  }
+
+  .search-box__input::-webkit-search-cancel-button {
+    filter: grayscale(1);
+  }
+
+  .search-box__kbd {
+    padding: 0 0.45em;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+  }
+
+  .search-quick {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .search-quick__label {
+    font-size: var(--text-sm);
+    font-style: italic;
+    color: var(--color-text-muted);
+  }
+
+  .search-status {
+    margin: var(--space-8) 0 var(--space-3);
+    font-size: var(--text-sm);
+    color: var(--color-text-muted);
+  }
+
+  .search-results :global(.ledger-row--active) {
+    background: var(--color-surface);
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+
+  .search-results :global(.search-hit) {
+    background: color-mix(in srgb, var(--color-highlight) 25%, transparent);
+    color: inherit;
+  }
+
+  .search-empty__note {
+    margin-bottom: var(--space-4);
+    color: var(--color-text-secondary);
+  }
+
+  .search-empty__note strong {
+    color: var(--color-accent);
+  }
+
+  @media (max-width: 640px) {
+    .search-box__kbd {
+      display: none;
+    }
+  }
+</style>

@@ -1,6 +1,4 @@
 ---
-import MagneticButton from '../react/MagneticButton';
-
 interface Props {
   postTitle: string;
   postUrl: string;
@@ -12,277 +10,192 @@ const formId = `note-feedback-${postSlug}`;
 ---
 
 <section class="note-feedback" aria-labelledby={`${formId}-heading`}>
-  <div class="note-feedback__shell">
-    <div class="note-feedback__tape" aria-hidden="true" />
+  <h2 class="note-feedback__heading" id={`${formId}-heading`}>Leave a note</h2>
 
-    <header class="note-feedback__header">
-      <span class="note-feedback__badge" aria-hidden="true">✦</span>
-      <div class="note-feedback__intro">
-        <span class="scribble-label">Over to you</span>
-        <h2 class="note-feedback__heading" id={`${formId}-heading`}>
-          Have thoughts or opinions to share?
-        </h2>
-        <p class="note-feedback__kicker">
-          Agree, argue, or just say hi — leave your note.
-        </p>
-      </div>
-    </header>
+  <form
+    class="note-form"
+    name="note-feedback"
+    method="POST"
+    action="/success"
+    data-netlify="true"
+    data-netlify-honeypot="bot-field"
+  >
+    <input type="hidden" name="form-name" value="note-feedback" />
+    <input type="hidden" name="post-title" value={postTitle} />
+    <input type="hidden" name="post-url" value={postUrl} />
+    <input type="hidden" name="post-slug" value={postSlug} />
+    <p hidden>
+      <label>Don't fill this out: <input name="bot-field" /></label>
+    </p>
 
-    <form
-      class="note-feedback__form"
-      name="note-feedback"
-      method="POST"
-      action="/success"
-      data-netlify="true"
-      data-netlify-honeypot="bot-field"
-    >
-      <input type="hidden" name="form-name" value="note-feedback" />
-      <input type="hidden" name="post-title" value={postTitle} />
-      <input type="hidden" name="post-url" value={postUrl} />
-      <input type="hidden" name="post-slug" value={postSlug} />
-      <p hidden>
-        <label>Don't fill this out: <input name="bot-field" /></label>
-      </p>
+    <div class="note-form__prompt">
+      <span class="note-form__caret" aria-hidden="true">&gt;</span>
+      <label class="sr-only" for={`${formId}-message`}>Message</label>
+      <textarea
+        id={`${formId}-message`}
+        name="message"
+        class="note-form__message"
+        rows={1}
+        placeholder="agree, argue, or just say hi…"
+        required
+      ></textarea>
+      <button type="submit" class="btn btn--primary note-form__send">send ↵</button>
+    </div>
 
-      <div class="note-feedback__identity">
-        <div class="note-feedback__field">
-          <label class="note-feedback__label" for={`${formId}-name`}>Name</label>
-          <input
-            type="text"
-            id={`${formId}-name`}
-            name="name"
-            class="note-feedback__input"
-            required
-            autocomplete="name"
-            placeholder=""
-          />
+    <div class="note-form__more">
+      <div class="note-form__more-inner">
+        <div class="form-row">
+          <div class="field">
+            <label class="field__label" for={`${formId}-name`}>From</label>
+            <input
+              type="text"
+              id={`${formId}-name`}
+              name="name"
+              class="field__input"
+              required
+              autocomplete="name"
+              placeholder="your name"
+            />
+          </div>
+          <div class="field">
+            <label class="field__label" for={`${formId}-email`}>Reply to</label>
+            <input
+              type="email"
+              id={`${formId}-email`}
+              name="email"
+              class="field__input"
+              required
+              autocomplete="email"
+              placeholder="you@example.com"
+            />
+          </div>
         </div>
-
-        <div class="note-feedback__field">
-          <label class="note-feedback__label" for={`${formId}-email`}>Email</label>
-          <input
-            type="email"
-            id={`${formId}-email`}
-            name="email"
-            class="note-feedback__input"
-            required
-            autocomplete="email"
-            placeholder=""
-          />
-        </div>
+        <p class="form-hint">Lands straight in my inbox. Your email stays private.</p>
       </div>
-
-      <div class="note-feedback__field note-feedback__field--stack">
-        <label class="note-feedback__label" for={`${formId}-message`}>Message</label>
-        <textarea
-          id={`${formId}-message`}
-          name="message"
-          class="note-feedback__input note-feedback__textarea"
-          rows={3}
-          placeholder=""
-          required
-        />
-      </div>
-
-      <div class="note-feedback__actions">
-        <MagneticButton type="submit" className="btn btn--primary note-feedback__submit" client:visible>
-          Send your thoughts →
-        </MagneticButton>
-      </div>
-    </form>
-  </div>
+    </div>
+  </form>
 </section>
 
 <style>
   .note-feedback {
-    margin-top: var(--space-8);
-    margin-bottom: var(--space-6);
-  }
-
-  .note-feedback__shell {
-    position: relative;
-    padding: var(--space-4) var(--space-5) var(--space-4);
-    background: var(--color-bg);
-    border: 1.5px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    box-shadow:
-      2px 3px 0 color-mix(in srgb, var(--article-accent, var(--color-accent)) 10%, transparent),
-      var(--shadow-sm);
-    transform: rotate(-0.35deg);
-  }
-
-  .note-feedback__tape {
-    position: absolute;
-    top: -8px;
-    left: var(--space-6);
-    width: 56px;
-    height: 16px;
-    background: color-mix(in srgb, var(--article-accent, var(--color-secondary)) 30%, transparent);
-    border-radius: 1px;
-    transform: rotate(-2deg);
-    opacity: 0.7;
-  }
-
-  .note-feedback__header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-3);
-    margin-bottom: var(--space-3);
-    padding-bottom: var(--space-3);
-    border-bottom: 1px dashed color-mix(in srgb, var(--article-accent, var(--color-border)) 35%, var(--color-border));
-  }
-
-  .note-feedback__badge {
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    font-size: var(--text-xs);
-    color: var(--article-accent, var(--color-accent));
-    background: color-mix(in srgb, var(--article-accent, var(--color-accent)) 12%, var(--color-bg));
-    border: 1px solid color-mix(in srgb, var(--article-accent, var(--color-accent)) 25%, var(--color-border));
-    border-radius: var(--radius-md);
-    transform: rotate(-8deg);
-  }
-
-  .note-feedback__intro {
-    flex: 1;
-    min-width: 0;
+    margin-bottom: var(--space-12);
   }
 
   .note-feedback__heading {
     font-family: var(--font-display);
-    font-size: var(--text-base);
-    font-weight: 600;
-    line-height: var(--leading-snug);
-    margin: var(--space-1) 0 var(--space-1);
+    font-size: var(--text-2xl);
+    font-weight: 400;
+    margin-bottom: var(--space-4);
   }
 
-  .note-feedback__kicker {
-    font-family: var(--font-accent);
-    font-size: var(--text-sm);
-    font-style: italic;
-    color: var(--color-text-muted);
-    line-height: var(--leading-relaxed);
-    margin: 0;
+  .note-form {
+    --rule: 2rem;
+    border-top: 1px dashed var(--color-border-strong);
+    border-bottom: 1px dashed var(--color-border-strong);
   }
 
-  .note-feedback__form {
-    display: flex;
-    flex-direction: column;
+  /* The one-line prompt */
+  .note-form__prompt {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
     gap: var(--space-3);
+    padding: var(--space-4) 0;
   }
 
-  .note-feedback__identity {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-4);
+  .note-form__caret {
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: var(--rule);
+    color: var(--color-accent);
   }
 
-  .note-feedback__field {
-    flex: 1 1 0;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .note-feedback__field--stack {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--space-2);
-  }
-
-  .note-feedback__field--stack .note-feedback__label {
-    min-width: 0;
-  }
-
-  .note-feedback__label {
-    flex: 0 0 auto;
-    font-family: var(--font-accent);
-    font-size: 0.625rem;
-    font-weight: 700;
-    letter-spacing: var(--tracking-wide);
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    white-space: nowrap;
-  }
-
-  .note-feedback__input {
-    flex: 1 1 auto;
-    min-width: 0;
-    padding: var(--space-2) var(--space-3);
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    color: var(--color-text);
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    outline: none;
-    transition:
-      border-color var(--duration-normal) var(--ease-out),
-      box-shadow var(--duration-normal) var(--ease-out);
-  }
-
-  .note-feedback__input::placeholder {
-    color: var(--color-text-muted);
-    opacity: 0.65;
-  }
-
-  .note-feedback__input:focus {
-    border-color: var(--article-accent, var(--color-accent));
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--article-accent, var(--color-accent)) 14%, transparent);
-  }
-
-  .note-feedback__textarea {
-    flex: none;
+  .note-form__message {
     width: 100%;
-    resize: vertical;
-    min-height: 72px;
-    line-height: var(--leading-relaxed);
+    min-height: var(--rule);
+    height: var(--rule);
+    padding: 0;
+    font-family: var(--font-accent);
+    font-size: var(--text-lg);
+    line-height: var(--rule);
+    color: var(--color-text);
+    caret-color: var(--color-accent);
+    background: transparent;
+    border: 0;
+    outline: none;
+    resize: none;
+    overflow: hidden;
+    transition: height var(--duration-normal) var(--ease-out);
   }
 
-  .note-feedback__actions {
-    display: flex;
-    justify-content: flex-end;
-    padding-top: var(--space-1);
+  .note-form__message::placeholder {
+    color: var(--color-text-muted);
+    font-style: italic;
   }
 
-  .note-feedback__submit {
-    font-size: var(--text-sm);
-    padding: var(--space-2) var(--space-4);
+  .note-form__send {
+    padding-block: var(--space-1);
   }
 
-  @media (max-width: 480px) {
-    .note-feedback__shell {
-      padding: var(--space-4);
-      transform: none;
+  /* Hidden details, opened when the form is in use */
+  .note-form__more {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--duration-slow) var(--ease-out),
+      visibility var(--duration-slow);
+  }
+
+  .note-form__more-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .note-form__more .form-row {
+    padding-top: var(--space-2);
+  }
+
+  .note-form__more .form-hint {
+    padding: var(--space-4) 0 var(--space-5);
+  }
+
+  /* Expanded state */
+  .note-form:focus-within .note-form__more,
+  .note-form:has(.note-form__message:not(:placeholder-shown)) .note-form__more {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+
+  .note-form:focus-within .note-form__message,
+  .note-form:has(.note-form__message:not(:placeholder-shown)) .note-form__message {
+    height: calc(var(--rule) * 5);
+    overflow: auto;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(var(--rule) - 1px),
+      color-mix(in srgb, var(--color-text) 18%, transparent) calc(var(--rule) - 1px),
+      color-mix(in srgb, var(--color-text) 18%, transparent) var(--rule)
+    );
+    background-attachment: local;
+  }
+
+  @media (max-width: 640px) {
+    .note-form__prompt {
+      grid-template-columns: auto 1fr;
     }
 
-    .note-feedback__identity {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-2);
-    }
-
-    .note-feedback__field {
-      flex-direction: column;
-      align-items: stretch;
-      gap: var(--space-1);
-    }
-
-    .note-feedback__submit {
-      width: 100%;
+    .note-form__send {
+      grid-column: 1 / -1;
+      justify-self: end;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .note-feedback__shell,
-    .note-feedback__badge {
-      transform: none;
+    .note-form__more,
+    .note-form__message {
+      transition: none;
     }
   }
 </style>

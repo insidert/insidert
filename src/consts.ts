@@ -76,11 +76,10 @@ export const PROJECTS = [
     name: 'Zoneout',
     description: 'D2C perfume brand that make you escape, unwind and be yourself.',
     status: 'Building' as const,
-    url: '#',
+    url: 'https://zoneoutparfum.com',
   },
 ] as const;
 
-export const NOTES_PAGE_SIZE = 50;
 
 export const CATEGORY_LABELS: Record<string, string> = {
   code: 'Technology',

@@ -2,13 +2,9 @@
 import { getCollection } from 'astro:content';
 import AppLayout from '../../layouts/AppLayout.astro';
 import BlogListPage from '../../components/blog/BlogListPage.astro';
-import { NOTES_PAGE_SIZE } from '../../consts';
-import { sortPostsByDate, getAllTags } from '../../lib/posts';
+import { sortPostsByDate } from '../../lib/posts';
 
-const allPosts = sortPostsByDate(await getCollection('notes'));
-const lastPage = Math.ceil(allPosts.length / NOTES_PAGE_SIZE);
-const posts = allPosts.slice(0, NOTES_PAGE_SIZE);
-const tags = getAllTags(allPosts);
+const posts = sortPostsByDate(await getCollection('notes'));
 ---
 
 <AppLayout
@@ -16,5 +12,5 @@ const tags = getAllTags(allPosts);
   description="Notes on startups, software, entrepreneurship, and building products."
   fullWidth
 >
-  <BlogListPage posts={posts} currentPage={1} lastPage={lastPage} tags={tags} />
+  <BlogListPage posts={posts} />
 </AppLayout>

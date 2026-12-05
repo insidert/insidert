@@ -1,0 +1,49 @@
+---
+import type { PROJECTS } from '../../consts';
+
+interface Props {
+  project: (typeof PROJECTS)[number];
+}
+
+const { project } = Astro.props;
+const external = project.url.startsWith('http');
+const Tag = project.url === '#' ? 'div' : 'a';
+const linkProps = Tag === 'a'
+  ? { href: project.url, target: external ? '_blank' : undefined, rel: external ? 'noopener noreferrer' : undefined }
+  : {};
+---
+
+<Tag class="card project-card" {...linkProps}>
+  <span class="project-card__top">
+    <span class="project-card__initial" aria-hidden="true">{project.name.charAt(0)}</span>
+    <span class:list={['stamp', project.status === 'Active' ? 'stamp--active' : 'stamp--building']}>
+      {project.status}
+    </span>
+  </span>
+  <h3 class="card__title">{project.name}</h3>
+  <p class="card__body">{project.description}</p>
+  {Tag === 'a' && (
+    <span class="card__foot">{project.url.replace(/^https?:\/\//, '')} →</span>
+  )}
+</Tag>
+
+<style>
+  .project-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--space-2);
+  }
+
+  .project-card__initial {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    color: var(--color-bg);
+    background: var(--color-text);
+    border-radius: var(--radius-sm);
+  }
+</style>
