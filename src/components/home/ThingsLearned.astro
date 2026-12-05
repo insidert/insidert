@@ -1,67 +1,59 @@
 ---
 import { INSIGHTS } from '../../lib/home';
-import FadeIn from '../react/FadeIn';
-
-const THEME_CLASS: Record<string, string> = {
-  coral: 'sticky-note--coral',
-  amber: 'sticky-note--amber',
-  pink: 'sticky-note--pink',
-  teal: 'sticky-note--teal',
-  purple: 'sticky-note--purple',
-};
 ---
 
-<section class="insights-zone section--peach" id="learned">
+<section class="home-section" id="learned">
   <div class="container">
-    <FadeIn client:visible>
-      <div class="insights-zone__header">
-        <span class="scribble-label">Pinned to the Wall</span>
-        <h2 class="zone-title">Things I've Learned</h2>
-        <p class="insights-zone__desc">
-          Statements worth remembering.
-        </p>
-      </div>
-    </FadeIn>
-
-    <div class="insights-wall">
+    <header class="zone-head home-section__head">
+      <span class="section-label">Pinned to the wall</span>
+      <h2 class="zone-head__title">Things I've learned</h2>
+    </header>
+    <ol class="lessons">
       {INSIGHTS.map((insight, i) => (
-        <FadeIn delay={i * 0.08} client:visible>
-          <div class="insights-wall__note">
-            <div
-              class:list={['sticky-note', THEME_CLASS[insight.theme]]}
-              style={`transform: rotate(${insight.rotate}deg)`}
-            >
-              <p class="sticky-note__text">{insight.text}</p>
-            </div>
-          </div>
-        </FadeIn>
+        <li class="lessons__item">
+          <span class="lessons__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <p class="lessons__text">{insight.text}</p>
+        </li>
       ))}
-    </div>
+    </ol>
   </div>
 </section>
 
 <style>
-  .insights-zone {
-    padding: var(--space-16) var(--space-6) var(--space-12);
+  .lessons {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 44rem;
   }
 
-  .insights-zone__header {
-    max-width: 36rem;
-    margin: 0 auto var(--space-10);
-    text-align: center;
+  .lessons__item {
+    display: grid;
+    grid-template-columns: 3ch 1fr;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-5) 0;
+    border-bottom: 1px dotted var(--color-border-strong);
   }
 
-  .insights-zone__desc {
-    margin-top: var(--space-4);
-    margin-inline: auto;
-    font-size: var(--text-base);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
+  .lessons__item:first-child {
+    border-top: 1px dotted var(--color-border-strong);
+  }
+
+  .lessons__num {
+    font-size: var(--text-sm);
+    color: var(--color-accent);
+  }
+
+  .lessons__text {
+    font-size: var(--text-xl);
+    line-height: var(--leading-snug);
+    color: var(--color-text);
   }
 
   @media (max-width: 640px) {
-    .insights-zone {
-      padding: var(--space-12) var(--space-4) var(--space-10);
+    .lessons__text {
+      font-size: var(--text-lg);
     }
   }
 </style>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>~/</title>
+  <!-- Ink tile with a soft inner rim, like a typewriter key -->
+  <rect width="64" height="64" rx="14" fill="#1d1b17"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="none" stroke="#f2f2f0" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <!-- tilde, paper white -->
+    <path stroke="#f2f2f0" d="M8.5 36.5c3.2-7.8 9.2-9.2 14.2-4.5 5 4.7 10.2 4.1 13.5-3.6"/>
+    <!-- slash, ribbon red -->
+    <path stroke="#e3564b" d="M40 49 53.5 15"/>
+  </g>
+</svg>

@@ -1,3 +1,7 @@
+# The notes index is a single ledger now — old paginated URLs land on it
+/notes/page/*      /notes              301!
+/blog/page/*       /notes              301!
+
 # Legacy /blog URLs → /notes (301 for search engines)
 /blog              /notes              301!
 /blog/*            /notes/:splat       301!

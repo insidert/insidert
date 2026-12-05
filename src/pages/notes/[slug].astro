@@ -5,7 +5,7 @@ import ArticleHeader from '../../components/article/ArticleHeader.astro';
 import PostNav from '../../components/article/PostNav.astro';
 import PostFeedbackForm from '../../components/article/PostFeedbackForm.astro';
 import RelatedPosts from '../../components/article/RelatedPosts.astro';
-import ReadingProgress from '../../components/react/ReadingProgress';
+import ReadingProgress from '../../components/article/ReadingProgress.astro';
 import { SITE } from '../../consts';
 import { getCategory, getAdjacentPosts, getRelatedPosts, normalizeTagSlug } from '../../lib/posts';
 import { getTagTheme } from '../../lib/topics';
@@ -61,50 +61,55 @@ const articleSchema = {
   fullWidth
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
-  <ReadingProgress client:load />
+  <ReadingProgress />
 
   <article class="article-page">
-    <ArticleHeader
-      category={category}
-      theme={categoryTheme}
-      title={post.data.title}
-      description={post.data.description}
-      updatedDate={post.data.updatedDate}
-      publishedDate={post.data.publishedDate}
-    />
-
-    {heroImage && (
-      <figure class="article-page__hero">
-        <img
-          src={heroImage}
-          alt={post.data.heroImage?.alt ?? post.data.title}
-          class="article-page__hero-image"
-          loading="eager"
+    <div class="article-page__sheet">
+      <div class="article-page__paper">
+        <ArticleHeader
+          category={category}
+          theme={categoryTheme}
+          title={post.data.title}
+          description={post.data.description}
+          updatedDate={post.data.updatedDate}
+          publishedDate={post.data.publishedDate}
         />
-        {post.data.heroImage?.alt && (
-          <figcaption class="article-page__hero-caption">{post.data.heroImage.alt}</figcaption>
-        )}
-      </figure>
-    )}
 
-    <div class="article-page__canvas">
-      <div
-        class="article-page__prose-wrap"
-        style={`--article-accent: ${categoryTheme.color}; --article-accent-muted: ${categoryTheme.muted}`}
-      >
-        <div class="prose">
-          <Content />
+        {heroImage && (
+          <figure class="article-page__hero">
+            <img
+              src={heroImage}
+              alt={post.data.heroImage?.alt ?? post.data.title}
+              class="article-page__hero-image"
+              loading="eager"
+            />
+            {post.data.heroImage?.alt && (
+              <figcaption class="article-page__hero-caption">{post.data.heroImage.alt}</figcaption>
+            )}
+          </figure>
+        )}
+
+        <div
+          class="article-page__prose-wrap"
+          style={`--article-accent: ${categoryTheme.color}; --article-accent-muted: ${categoryTheme.muted}`}
+        >
+          <div class="prose">
+            <Content />
+          </div>
         </div>
       </div>
+    </div>
 
+    <div class="article-page__canvas">
       <footer
         class="article-page__footer"
         style={`--article-accent: ${categoryTheme.color}; --article-accent-muted: ${categoryTheme.muted}`}
       >
         {post.data.tags.length > 0 && (
           <div class="article-page__tags">
+            <span class="article-page__tags-label">tags</span>
             {post.data.tags.map((tag) => (
-              <a href={`/tags/${normalizeTagSlug(tag)}`} class="article-page__tag">#{tag}</a>
+              <a href={`/tags/${normalizeTagSlug(tag)}`} class="chip">#{tag}</a>
             ))}
           </div>
         )}

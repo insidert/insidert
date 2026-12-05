@@ -1,0 +1,11 @@
+{
+  "name": "Inside Ravi Teja",
+  "short_name": "insidert",
+  "icons": [
+    { "src": "/favicons/v2/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/favicons/v2/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "theme_color": "#1d1b17",
+  "background_color": "#f2f2f0",
+  "display": "standalone"
+}

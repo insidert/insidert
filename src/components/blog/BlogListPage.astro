@@ -1,69 +1,46 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import PostMasonry from '../editorial/PostMasonry.astro';
-import BlogFilters from './BlogFilters.astro';
-import Pagination from './Pagination.astro';
-import FadeIn from '../react/FadeIn';
+import NoteLedger from '../editorial/NoteLedger.astro';
+import { getTopTags, normalizeTagSlug } from '../../lib/posts';
 
 interface Props {
   posts: CollectionEntry<'notes'>[];
-  currentPage: number;
-  lastPage: number;
-  tags: string[];
 }
 
-const { posts, currentPage, lastPage, tags } = Astro.props;
+const { posts } = Astro.props;
+const topTags = getTopTags(posts, 10);
 ---
 
-<section class="blog-hero section section--peach">
-  <div class="container container--wide">
-    <FadeIn client:visible>
-      <div class="blog-hero__header">
-        <span class="scribble-label">The Notebook</span>
-        <h1 class="blog-hero__title">All Notes</h1>
-        <p class="blog-hero__desc">
-          A growing collection of experiments, guides, and lessons — browse by topic.
-        </p>
-      </div>
-    </FadeIn>
+<div class="container notes-index">
+  <header class="page-head">
+    <span class="page-head__label">The notebook</span>
+    <h1 class="page-head__title">All notes</h1>
+    <p class="page-head__dek">
+      Experiments, guides, code fixes and lessons.
+    </p>
+    <p class="page-head__meta">{posts.length} notes.</p>
+  </header>
 
-    <BlogFilters tags={tags.slice(0, 8)} />
-  </div>
-</section>
+  <nav class="notes-index__filters chip-row" aria-label="Browse by topic">
+    <a href="/notes" class="chip" aria-current="page">all <span class="chip__count">{posts.length}</span></a>
+    {topTags.map(({ tag, count }) => (
+      <a href={`/tags/${normalizeTagSlug(tag)}`} class="chip">
+        #{tag} <span class="chip__count">{count}</span>
+      </a>
+    ))}
+    <a href="/tags" class="chip chip--link">all tags →</a>
+  </nav>
 
-<section class="section blog-content section--cream">
-  <div class="container container--wide">
-    <FadeIn client:visible>
-      <PostMasonry posts={posts} />
-    </FadeIn>
-
-    <Pagination currentPage={currentPage} lastPage={lastPage} />
-  </div>
-</section>
+  <NoteLedger posts={posts} />
+</div>
 
 <style>
-  .blog-hero {
-    padding-bottom: 0;
+  .notes-index {
+    max-width: 56rem;
+    padding-bottom: var(--space-16);
   }
 
-  .blog-hero__header {
-    margin-bottom: var(--space-8);
-    max-width: 36rem;
-  }
-
-  .blog-hero__title {
-    font-size: clamp(var(--text-4xl), 5vw, var(--text-5xl));
-    font-weight: 700;
-    margin: var(--space-3) 0 var(--space-4);
-  }
-
-  .blog-hero__desc {
-    font-size: var(--text-lg);
-    color: var(--color-text-secondary);
-    line-height: var(--leading-relaxed);
-  }
-
-  .blog-content {
-    padding-top: var(--space-2);
+  .notes-index__filters {
+    margin-bottom: var(--space-12);
   }
 </style>

@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getCategory, groupPostsByYear } from '../../lib/posts';
+import { getTagTheme } from '../../lib/topics';
+
+interface Props {
+  posts: CollectionEntry<'notes'>[];
+  /** Group rows under year headings (default true). */
+  byYear?: boolean;
+}
+
+const { posts, byYear = true } = Astro.props;
+const groups = byYear
+  ? groupPostsByYear(posts)
+  : [{ year: 0, posts }];
+
+const shortDate = (date: Date) =>
+  date.toLocaleDateString('en-us', { month: 'short', day: '2-digit' });
+const fullDate = (date: Date) =>
+  date.toLocaleDateString('en-us', { month: 'short', day: '2-digit', year: 'numeric' });
+---
+
+<div class="ledger">
+  {groups.map((group) => (
+    <section class="ledger__group" aria-label={byYear ? String(group.year) : 'Notes'}>
+      {byYear && (
+        <h2 class="ledger__year">
+          {group.year}
+          <span class="ledger__count">{group.posts.length} note{group.posts.length === 1 ? '' : 's'}</span>
+        </h2>
+      )}
+      <ul class:list={['ledger__list', { 'ledger__list--dated': !byYear }]}>
+        {group.posts.map((post) => {
+          const theme = getTagTheme(post.data.tags[0]);
+          return (
+            <li>
+              <a
+                href={`/notes/${post.id}/`}
+                class="ledger-row"
+                style={`--row-accent: ${theme.color}`}
+              >
+                <time class="ledger-row__date" datetime={post.data.updatedDate.toISOString()}>
+                  {byYear ? shortDate(post.data.updatedDate) : fullDate(post.data.updatedDate)}
+                </time>
+                <span class="ledger-row__title">{post.data.title}</span>
+                <span class="ledger-row__tag">{getCategory(post).toLowerCase()}</span>
+                {post.data.description && (
+                  <span class="ledger-row__desc">
+                    {post.data.description}
+                  </span>
+                )}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>

@@ -1,5 +1,5 @@
 /**
- * Client-side prose enhancements — callouts, drop cap, code copy, lightbox
+ * Client-side prose enhancements — callouts, drop cap, lightbox (code blocks are handled by Expressive Code)
  */
 export function enhanceArticle() {
   const prose = document.querySelector('.prose');
@@ -7,7 +7,6 @@ export function enhanceArticle() {
 
   enhanceDropCap(prose);
   enhanceCallouts(prose);
-  enhanceCodeBlocks(prose);
   enhanceImages(prose);
 }
 
@@ -23,7 +22,8 @@ const CALLOUT_PATTERNS: Array<{ match: RegExp; type: string; icon: string; label
 
 function enhanceDropCap(prose: Element) {
   const firstP = prose.querySelector(':scope > p');
-  if (firstP) firstP.classList.add('drop-cap');
+  // Only long opening paragraphs get the typed initial — short ones look orphaned
+  if (firstP && (firstP.textContent?.trim().length ?? 0) > 140) firstP.classList.add('drop-cap');
 }
 
 function enhanceCallouts(prose: Element) {
@@ -52,31 +52,6 @@ function enhanceCallouts(prose: Element) {
 
   prose.querySelectorAll('.insight, [data-insight]').forEach((el) => {
     el.classList.add('insight');
-  });
-}
-
-function enhanceCodeBlocks(prose: Element) {
-  prose.querySelectorAll('pre').forEach((pre) => {
-    if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
-
-    const wrapper = document.createElement('div');
-    wrapper.className = 'code-block-wrapper';
-    pre.parentNode?.insertBefore(wrapper, pre);
-    wrapper.appendChild(pre);
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'code-copy-btn';
-    btn.textContent = 'Copy';
-    btn.addEventListener('click', async () => {
-      const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
-      try {
-        await navigator.clipboard.writeText(code);
-        btn.textContent = 'Copied!';
-        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
-      } catch { /* noop */ }
-    });
-    wrapper.appendChild(btn);
   });
 }
 

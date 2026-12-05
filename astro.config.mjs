@@ -1,7 +1,7 @@
 // @ts-check
 
 import mdx from '@astrojs/mdx';
-import react from '@astrojs/react';
+import expressiveCode from 'astro-expressive-code';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig } from 'astro/config';
 
@@ -10,19 +10,23 @@ import { buildSitemapLastmodMap } from './src/lib/sitemap-lastmod.mjs';
 
 const sitemapLastmod = buildSitemapLastmodMap();
 
+// astro-expressive-code's external /_astro/ec.*.css isn't served by the Astro 7
+// dev server (404), so inline the code-block styles in dev; builds keep the
+// cacheable external stylesheet.
+const isDev = process.argv.includes('dev');
+
 // https://astro.build/config
 export default defineConfig({
     site: 'https://insidert.com',
   redirects: {
     '/blog': '/notes',
     '/blog/[slug]': '/notes/[slug]',
-    '/blog/page/[page]': '/notes/page/[page]',
   },
-  integrations: [mdx({
+  integrations: [expressiveCode({ emitExternalStylesheet: !isDev }), mdx({
     components: {
       Callout: './src/components/article/Callout.astro',
     },
-  }), react(), sitemap({
+  }), sitemap({
     filter: (page) => !page.includes('/success') && !page.includes('/blog'),
     serialize(item) {
       const pathname = decodeURIComponent(new URL(item.url).pathname);
@@ -35,10 +39,4 @@ export default defineConfig({
       forward: ['dataLayer.push'],
     },
   })],
-    markdown: {
-        shikiConfig: {
-            theme: 'github-dark-dimmed',
-            wrap: true,
-        },
-    },
 });
